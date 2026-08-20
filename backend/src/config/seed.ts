@@ -55,9 +55,9 @@ async function seed() {
     const itemRepo = AppDataSource.getRepository(PackageItem);
 
     // Clear existing data
-    await itemRepo.delete({});
-    await flightRepo.delete({});
-    await packageRepo.delete({});
+    await AppDataSource.query(
+      'TRUNCATE TABLE package_items, package_flights, bookings, packages CASCADE',
+    );
 
     console.log('Cleared existing data');
 

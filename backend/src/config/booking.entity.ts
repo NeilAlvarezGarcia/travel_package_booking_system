@@ -7,6 +7,7 @@ import {
   JoinColumn,
 } from 'typeorm';
 import { Package } from './package.entity';
+import { DecimalTransformer } from './decimal.transformer';
 
 @Entity('bookings')
 export class Booking {
@@ -19,7 +20,7 @@ export class Booking {
   @Column({ type: 'int' })
   passengers: number;
 
-  @Column({ type: 'decimal', precision: 10, scale: 2 })
+  @Column({ type: 'decimal', precision: 10, scale: 2, transformer: DecimalTransformer })
   total_price: number;
 
   @Column({ default: 'confirmed' })

@@ -9,6 +9,7 @@ import {
 import { PackageFlight } from './package-flight.entity';
 import { PackageItem } from './package-item.entity';
 import { Booking } from './booking.entity';
+import { DecimalTransformer } from './decimal.transformer';
 
 @Entity('packages')
 export class Package {
@@ -21,7 +22,7 @@ export class Package {
   @Column({ type: 'text' })
   description: string;
 
-  @Column({ type: 'decimal', precision: 10, scale: 2 })
+  @Column({ type: 'decimal', precision: 10, scale: 2, transformer: DecimalTransformer })
   base_price: number;
 
   @Column({ type: 'int' })

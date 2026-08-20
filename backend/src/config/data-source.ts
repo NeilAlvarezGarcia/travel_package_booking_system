@@ -3,6 +3,7 @@ import { Package } from './package.entity';
 import { PackageFlight } from './package-flight.entity';
 import { PackageItem } from './package-item.entity';
 import { Booking } from './booking.entity';
+import { CreateInitialSchema1700000000000 } from './migrations/1700000000000-CreateInitialSchema';
 
 export const AppDataSource = new DataSource({
   type: 'postgres',
@@ -14,5 +15,5 @@ export const AppDataSource = new DataSource({
   synchronize: false,
   logging: true,
   entities: [Package, PackageFlight, PackageItem, Booking],
-  migrations: ['src/config/migrations/*.ts'],
+  migrations: [CreateInitialSchema1700000000000],
 });
