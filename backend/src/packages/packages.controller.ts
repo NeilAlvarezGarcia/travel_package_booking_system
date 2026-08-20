@@ -1,42 +1,30 @@
-import { Router, Request, Response } from 'express';
+import { Controller, Get, NotFoundException, Param, Query } from '@nestjs/common';
 import { PackagesService } from './packages.service';
 
-const router = Router();
-const packagesService = new PackagesService();
+@Controller('packages')
+export class PackagesController {
+  constructor(private readonly packagesService: PackagesService) {}
 
-router.get('/', async (req: Request, res: Response) => {
-  try {
-    const result = await packagesService.findAll();
-    res.json(result);
-  } catch (error) {
-    console.error('Error fetching packages:', error);
-    res.status(500).json({ error: 'Failed to fetch packages' });
+  @Get()
+  findAll() {
+    return this.packagesService.findAll();
   }
-});
 
-router.get('/:id', async (req: Request, res: Response) => {
-  try {
-    const pkg = await packagesService.findOne(req.params.id);
+  @Get(':id/availability')
+  checkAvailability(
+    @Param('id') id: string,
+    @Query('passengers') passengers?: string,
+  ) {
+    const count = parseInt(passengers as string) || 1;
+    return this.packagesService.checkAvailability(id, count);
+  }
+
+  @Get(':id')
+  async findOne(@Param('id') id: string) {
+    const pkg = await this.packagesService.findOne(id);
     if (!pkg) {
-      return res.status(404).json({ error: 'Package not found' });
+      throw new NotFoundException({ error: 'Package not found' });
     }
-    res.json(pkg);
-  } catch (error) {
-    console.error('Error fetching package:', error);
-    res.status(500).json({ error: 'Failed to fetch package' });
+    return pkg;
   }
-});
-
-router.get('/:id/availability', async (req: Request, res: Response) => {
-  try {
-    const passengers = parseInt(req.query.passengers as string) || 1;
-    const result = await packagesService.checkAvailability(req.params.id, passengers);
-    res.json(result);
-  } catch (error) {
-    console.error('Error checking availability:', error);
-    res.status(500).json({ error: 'Failed to check availability' });
-  }
-});
-
-export default router;
-export { packagesService };
+}

@@ -1,3 +1,4 @@
+import { Injectable } from '@nestjs/common';
 import Redis from 'ioredis';
 import { AppDataSource } from '../config/data-source';
 import { Package } from '../config/package.entity';
@@ -7,6 +8,7 @@ const redis = new Redis(process.env.REDIS_URL || 'redis://localhost:6379');
 const CACHE_KEY = 'packages:list';
 const CACHE_TTL = parseInt(process.env.REDIS_CACHE_TTL_SECONDS || '900');
 
+@Injectable()
 export class PackagesService {
   async findAll(): Promise<{ data: Package[]; cached: boolean; cachedAt?: string }> {
     const cachedData = await redis.get(CACHE_KEY);

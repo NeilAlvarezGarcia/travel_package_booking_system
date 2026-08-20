@@ -7,11 +7,9 @@ import { CreateInitialSchema1700000000000 } from './migrations/1700000000000-Cre
 
 export const AppDataSource = new DataSource({
   type: 'postgres',
-  host: process.env.DB_HOST || 'localhost',
-  port: parseInt(process.env.DB_PORT || '5432'),
-  username: process.env.DB_USERNAME || 'postgres',
-  password: process.env.DB_PASSWORD || 'postgres',
-  database: process.env.DB_NAME || 'travel_booking',
+  url:
+    process.env.DB_URL ||
+    'postgres://postgres:postgres@localhost:5432/travel_booking',
   synchronize: false,
   logging: true,
   entities: [Package, PackageFlight, PackageItem, Booking],

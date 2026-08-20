@@ -6,15 +6,18 @@ A full-stack travel package booking system built with NestJS, Next.js, PostgreSQ
 
 - **Package Listing**: Browse available travel packages with Redis caching (15-min TTL)
 - **Package Detail**: View flight schedules, included items, and pricing
+- **Availability Check**: Query real-time availability for a specific package
 - **Booking System**: Book packages with real-time availability validation
 - **Race Condition Handling**: Uses pessimistic locking and conditional updates to prevent overselling
+- **Cache Invalidation**: Booking creation invalidates the package list cache to keep data fresh
 
 ## Tech Stack
 
-- **Backend**: Node.js with Express
-- **Frontend**: Next.js 14 (App Router)
-- **Database**: PostgreSQL with TypeORM
-- **Cache**: Redis with 15-minute TTL
+- **Backend**: NestJS 10 on Express, Node.js 20+, TypeScript
+- **Frontend**: Next.js 14 (App Router) with React 18 and TypeScript
+- **Database**: PostgreSQL 16 with TypeORM 0.3
+- **Cache**: Redis 7 via ioredis with 15-minute TTL
+- **Validation**: class-validator / class-transformer
 - **Containerization**: Docker Compose
 
 ## Quick Start with Docker
@@ -41,7 +44,7 @@ The application will be available at:
 ### Prerequisites
 
 - Node.js 20+
-- PostgreSQL 14+
+- PostgreSQL 16+
 - Redis 7+
 
 ### Backend Setup
@@ -109,7 +112,7 @@ See `.env.example` for all required environment variables.
 
 ## AI-First Reflection
 
-I used AI assistance (Claude) for the following parts:
+I used [opencode](https://opencode.ai) as my AI coding agent for the following parts:
 
 **Migration & Schema Design**: I asked for help designing the database schema to support travel packages, flights, items, and bookings. The AI suggested using separate tables for flights and items with foreign keys, which I adopted.
 
@@ -122,7 +125,3 @@ I used AI assistance (Claude) for the following parts:
 **What I Changed**: The AI initially suggested using optimistic locking with version columns, but I preferred pessimistic locking for this use case since booking accuracy is critical. I also modified the error handling to provide clearer user feedback when availability changes.
 
 **Autonomous Decisions**: I would autonomously decide to use PostgreSQL over MongoDB for this use case due to the relational nature of the data and the need for transactional integrity during bookings. I would also implement proper input validation and rate limiting without needing approval.
-
----
-
-*Built as part of the Senior Full Stack Developer Technical Assessment*

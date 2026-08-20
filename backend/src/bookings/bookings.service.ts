@@ -1,10 +1,14 @@
+import { Injectable } from '@nestjs/common';
 import { AppDataSource } from '../config/data-source';
 import { Package } from '../config/package.entity';
 import { Booking } from '../config/booking.entity';
 import { v4 as uuidv4 } from 'uuid';
-import { packagesService } from '../config/services';
+import { PackagesService } from '../packages/packages.service';
 
+@Injectable()
 export class BookingsService {
+  constructor(private readonly packagesService: PackagesService) {}
+
   async findOne(id: string): Promise<Booking | null> {
     const bookingRepo = AppDataSource.getRepository(Booking);
     return bookingRepo.findOne({ where: { id } });
@@ -81,7 +85,7 @@ export class BookingsService {
       await queryRunner.commitTransaction();
 
       // Invalidate cache
-      await packagesService.invalidateCache();
+      await this.packagesService.invalidateCache();
 
       return { success: true, booking: savedBooking };
     } catch (error) {
