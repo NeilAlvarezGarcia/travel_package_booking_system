@@ -3,6 +3,7 @@ import { ValidationPipe, BadRequestException } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { AppDataSource } from './config/data-source';
 import { AppModule } from './app.module';
+import { env } from './config/env';
 
 async function bootstrap() {
   try {
@@ -12,7 +13,7 @@ async function bootstrap() {
     const app = await NestFactory.create(AppModule);
 
     app.enableCors({
-      origin: process.env.CORS_ORIGIN || 'http://localhost:3000',
+      origin: env.app.corsOrigin,
       credentials: true,
     });
 
@@ -30,9 +31,8 @@ async function bootstrap() {
       }),
     );
 
-    const port = process.env.PORT || 3001;
-    await app.listen(port);
-    console.log(`Backend running on http://localhost:${port}`);
+    await app.listen(env.app.port);
+    console.log(`Backend running on http://localhost:${env.app.port}`);
   } catch (error) {
     console.error('Failed to start server:', error);
     process.exit(1);
