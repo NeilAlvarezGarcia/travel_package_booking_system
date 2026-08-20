@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { AppDataSource } from '../config/data-source';
 import { Package } from '../config/package.entity';
+import { PackageItem } from '../config/package-item.entity';
 import { Booking } from '../config/booking.entity';
 import { v4 as uuidv4 } from 'uuid';
 import { PackagesService } from '../packages/packages.service';
@@ -71,10 +72,12 @@ export class BookingsService {
 
       // Create booking
       const bookingCode = `BK-${uuidv4().substring(0, 8).toUpperCase()}`;
+      const items = await queryRunner.manager.find(PackageItem, { where: { package_id: data.packageId } });
+      const itemsTotal = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
       const booking = bookingRepo.create({
         code: bookingCode,
         passengers: data.passengers,
-        total_price: pkg.base_price * data.passengers,
+        total_price: (pkg.base_price + itemsTotal) * data.passengers,
         status: 'confirmed',
         package_id: data.packageId,
         passenger_name: data.passengerName,
