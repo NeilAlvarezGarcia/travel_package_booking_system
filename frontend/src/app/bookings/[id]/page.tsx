@@ -41,21 +41,21 @@ export default function BookingResultPage() {
 
   if (loading) {
     return (
-      <div style={{ maxWidth: '600px', margin: '0 auto' }}>
-        <div className="skeleton" style={{ height: '2rem', width: '60%', margin: '0 auto 1rem' }} />
-        <div className="skeleton" style={{ height: '15rem' }} />
+      <div className="mx-auto w-full max-w-2xl">
+        <div className="mx-auto mb-4 h-8 w-3/5 animate-pulse rounded-lg bg-slate-200" />
+        <div className="h-60 animate-pulse rounded-lg bg-slate-200" />
       </div>
     );
   }
 
   if (error || !booking) {
     return (
-      <div style={{ maxWidth: '600px', margin: '2rem auto', textAlign: 'center' }}>
-        <div className="card">
-          <div style={{ fontSize: '4rem', marginBottom: '1rem' }}>❌</div>
-          <h2 style={{ fontSize: '1.5rem', marginBottom: '0.5rem' }}>Booking Not Found</h2>
-          <p style={{ color: 'var(--text-secondary)', marginBottom: '1.5rem' }}>{error}</p>
-          <Link href="/" className="btn btn-primary">
+      <div className="mx-auto w-full max-w-2xl py-8">
+        <div className="card text-center">
+          <div className="mb-4 text-6xl" aria-hidden>❌</div>
+          <h2 className="mb-2 text-xl font-bold sm:text-2xl">Booking Not Found</h2>
+          <p className="mb-6 text-slate-500">{error}</p>
+          <Link href="/" className="btn-primary no-underline">
             Browse Packages
           </Link>
         </div>
@@ -63,61 +63,59 @@ export default function BookingResultPage() {
     );
   }
 
-  return (
-    <div style={{ maxWidth: '600px', margin: '2rem auto' }}>
-      <div className="card" style={{ textAlign: 'center' }}>
-        <div style={{ fontSize: '4rem', marginBottom: '1rem' }}>✅</div>
-        <h2 style={{ fontSize: '1.5rem', fontWeight: 700, marginBottom: '0.5rem' }}>Booking Confirmed!</h2>
-        <p style={{ color: 'var(--text-secondary)', marginBottom: '2rem' }}>
-          Your travel package has been successfully booked.
-        </p>
+  const details = [
+    { label: 'Passenger', value: booking.passenger_name },
+    { label: 'Email', value: booking.passenger_email },
+    { label: 'Passengers', value: String(booking.passengers) },
+  ];
 
-        <div style={{ textAlign: 'left', padding: '1.5rem', background: '#f8fafc', borderRadius: 'var(--radius)', marginBottom: '1.5rem' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '1rem', paddingBottom: '1rem', borderBottom: '1px solid var(--border)' }}>
-            <span style={{ color: 'var(--text-secondary)' }}>Booking Code</span>
-            <span style={{ fontWeight: 700, fontFamily: 'monospace', fontSize: '1.125rem' }}>{booking.code}</span>
+  return (
+    <div className="mx-auto w-full max-w-2xl py-4 sm:py-8">
+      <div className="card text-center">
+        <div className="mb-4 text-6xl" aria-hidden>✅</div>
+        <h2 className="mb-2 text-xl font-bold sm:text-2xl">Booking Confirmed!</h2>
+        <p className="mb-6 text-slate-500">Your travel package has been successfully booked.</p>
+
+        <div className="mb-6 rounded-lg bg-slate-50 p-4 text-left sm:p-6">
+          <div className="mb-4 flex flex-col gap-1 border-b border-slate-200 pb-4 sm:flex-row sm:items-center sm:justify-between">
+            <span className="text-slate-500">Booking Code</span>
+            <span className="font-mono text-base font-bold sm:text-lg">{booking.code}</span>
           </div>
 
           {pkg && (
-            <div style={{ marginBottom: '1rem', paddingBottom: '1rem', borderBottom: '1px solid var(--border)' }}>
-              <p style={{ fontWeight: 600, marginBottom: '0.25rem' }}>{pkg.name}</p>
-              <p style={{ fontSize: '0.875rem', color: 'var(--text-secondary)' }}>
+            <div className="mb-4 border-b border-slate-200 pb-4">
+              <p className="mb-1 font-semibold break-words">{pkg.name}</p>
+              <p className="text-sm text-slate-500">
                 {new Date(pkg.start_date).toLocaleDateString()} - {new Date(pkg.end_date).toLocaleDateString()} • {pkg.duration_days} days
               </p>
             </div>
           )}
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+          <dl className="grid grid-cols-1 gap-x-4 gap-y-3 sm:grid-cols-2">
+            {details.map((detail) => (
+              <div key={detail.label} className="min-w-0">
+                <dt className="text-xs text-slate-500">{detail.label}</dt>
+                <dd className="truncate font-medium">{detail.value}</dd>
+              </div>
+            ))}
             <div>
-              <p style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>Passenger</p>
-              <p style={{ fontWeight: 500 }}>{booking.passenger_name}</p>
-            </div>
-            <div>
-              <p style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>Email</p>
-              <p style={{ fontWeight: 500 }}>{booking.passenger_email}</p>
-            </div>
-            <div>
-              <p style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>Passengers</p>
-              <p style={{ fontWeight: 500 }}>{booking.passengers}</p>
-            </div>
-            <div>
-              <p style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>Status</p>
-              <p style={{ fontWeight: 500 }}>
+              <dt className="text-xs text-slate-500">Status</dt>
+              <dd className="mt-0.5">
                 <span className="badge badge-success">{booking.status}</span>
-              </p>
+              </dd>
             </div>
-          </div>
+          </dl>
 
-          <div style={{ marginTop: '1.5rem', paddingTop: '1rem', borderTop: '2px solid var(--border)' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '1.25rem', fontWeight: 700 }}>
+          <div className="mt-6 border-t-2 border-slate-200 pt-4">
+            <div className="flex items-center justify-between text-xl font-bold sm:text-2xl">
               <span>Total Paid</span>
-              <span style={{ color: 'var(--primary)' }}>${booking.total_price.toFixed(2)}</span>
+              <span className="text-primary">${booking.total_price.toFixed(2)}</span>
             </div>
           </div>
         </div>
 
-        <div style={{ display: 'flex', gap: '1rem', justifyContent: 'center' }}>
-          <Link href="/" className="btn btn-secondary">
+        <div className="flex flex-wrap justify-center gap-3">
+          <Link href="/" className="btn-secondary no-underline">
             Browse More Packages
           </Link>
         </div>

@@ -15,33 +15,31 @@ function PackageCard({ pkg }: { pkg: Package }) {
   const totalPrice = pkg.items.reduce((sum, item) => sum + item.price * item.quantity, 0) + pkg.base_price;
 
   return (
-    <Link href={`/packages/${pkg.id}`} style={{ textDecoration: 'none', color: 'inherit' }}>
-      <div className="card" style={{ cursor: 'pointer' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '0.5rem' }}>
-          <h3 style={{ fontSize: '1.125rem', fontWeight: 600 }}>{pkg.name}</h3>
+    <Link href={`/packages/${pkg.id}`} className="block no-underline">
+      <div className="card flex h-full cursor-pointer flex-col">
+        <div className="mb-2 flex items-start justify-between gap-3">
+          <h3 className="text-base font-semibold leading-snug sm:text-lg">{pkg.name}</h3>
           <span className={`badge ${status.class}`}>{status.text}</span>
         </div>
-        <p style={{ color: 'var(--text-secondary)', fontSize: '0.875rem', marginBottom: '1rem' }}>
-          {pkg.description}
-        </p>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '0.5rem', fontSize: '0.875rem' }}>
+        <p className="mb-4 line-clamp-3 text-sm text-slate-500">{pkg.description}</p>
+        <div className="mt-auto grid grid-cols-3 gap-2 text-xs sm:text-sm">
           <div>
-            <span style={{ color: 'var(--text-secondary)' }}>Duration</span>
-            <p style={{ fontWeight: 500 }}>{pkg.duration_days} days</p>
+            <span className="text-slate-500">Duration</span>
+            <p className="font-medium">{pkg.duration_days} days</p>
           </div>
           <div>
-            <span style={{ color: 'var(--text-secondary)' }}>Dates</span>
-            <p style={{ fontWeight: 500 }}>
+            <span className="text-slate-500">Dates</span>
+            <p className="font-medium">
               {new Date(pkg.start_date).toLocaleDateString()} - {new Date(pkg.end_date).toLocaleDateString()}
             </p>
           </div>
           <div>
-            <span style={{ color: 'var(--text-secondary)' }}>Price</span>
-            <p style={{ fontWeight: 500, color: 'var(--primary)' }}>${totalPrice.toFixed(2)}</p>
+            <span className="text-slate-500">Price</span>
+            <p className="font-medium text-primary">${totalPrice.toFixed(2)}</p>
           </div>
         </div>
         {pkg.flights.length > 0 && (
-          <div style={{ marginTop: '0.75rem', fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
+          <div className="mt-3 text-xs text-slate-500">
             {pkg.flights[0].origin} → {pkg.flights[0].destination} • {pkg.flights[0].airline}
           </div>
         )}
@@ -53,12 +51,12 @@ function PackageCard({ pkg }: { pkg: Package }) {
 function SkeletonCard() {
   return (
     <div className="card">
-      <div className="skeleton" style={{ height: '1.5rem', width: '60%', marginBottom: '0.5rem' }} />
-      <div className="skeleton" style={{ height: '1rem', width: '100%', marginBottom: '1rem' }} />
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '0.5rem' }}>
-        <div className="skeleton" style={{ height: '2.5rem' }} />
-        <div className="skeleton" style={{ height: '2.5rem' }} />
-        <div className="skeleton" style={{ height: '2.5rem' }} />
+      <div className="mb-2 h-6 w-3/5 animate-pulse rounded-lg bg-slate-200" />
+      <div className="mb-4 h-4 w-full animate-pulse rounded-lg bg-slate-200" />
+      <div className="grid grid-cols-3 gap-2">
+        <div className="h-10 animate-pulse rounded-lg bg-slate-200" />
+        <div className="h-10 animate-pulse rounded-lg bg-slate-200" />
+        <div className="h-10 animate-pulse rounded-lg bg-slate-200" />
       </div>
     </div>
   );
@@ -91,39 +89,37 @@ export default function HomePage() {
 
   return (
     <div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
+      <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 style={{ fontSize: '1.5rem', fontWeight: 700 }}>Available Packages</h2>
+          <h2 className="text-xl font-bold sm:text-2xl">Available Packages</h2>
           {cachedAt && (
-            <p style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '0.25rem' }}>
+            <p className="mt-1 text-xs text-slate-500 sm:text-sm">
               {isCached ? '📦 From cache' : '🔄 Fresh data'} • Last updated: {new Date(cachedAt).toLocaleTimeString()}
             </p>
           )}
         </div>
-        <button onClick={loadPackages} className="btn btn-secondary" disabled={loading}>
+        <button onClick={loadPackages} className="btn-secondary self-start sm:self-auto" disabled={loading}>
           {loading ? 'Loading...' : 'Refresh'}
         </button>
       </div>
 
       {error && (
-        <div style={{ padding: '1rem', background: '#fee2e2', borderRadius: 'var(--radius)', marginBottom: '1rem', color: '#991b1b' }}>
-          {error}
-        </div>
+        <div className="mb-4 rounded-lg bg-red-100 p-4 text-sm text-red-800 sm:text-base">{error}</div>
       )}
 
       {loading ? (
-        <div style={{ display: 'grid', gap: '1rem' }}>
-          {[1, 2, 3, 4, 5].map((i) => (
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 xl:grid-cols-3">
+          {[1, 2, 3, 4, 5, 6].map((i) => (
             <SkeletonCard key={i} />
           ))}
         </div>
       ) : packages.length === 0 ? (
-        <div className="empty-state">
-          <h2>No packages available</h2>
+        <div className="px-4 py-16 text-center text-slate-500 sm:py-24">
+          <h2 className="mb-2 text-xl font-semibold sm:text-2xl">No packages available</h2>
           <p>Check back later for new travel packages.</p>
         </div>
       ) : (
-        <div style={{ display: 'grid', gap: '1rem' }}>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 xl:grid-cols-3">
           {packages.map((pkg) => (
             <PackageCard key={pkg.id} pkg={pkg} />
           ))}

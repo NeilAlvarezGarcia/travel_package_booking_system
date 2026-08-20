@@ -7,15 +7,15 @@ import Link from 'next/link';
 
 function FlightCard({ flight }: { flight: Package['flights'][0] }) {
   return (
-    <div style={{ padding: '0.75rem', background: '#f8fafc', borderRadius: 'var(--radius)', border: '1px solid var(--border)' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+    <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 sm:p-4">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <p style={{ fontWeight: 600 }}>{flight.airline}</p>
-          <p style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>{flight.flight_number}</p>
+          <p className="font-semibold">{flight.airline}</p>
+          <p className="text-xs text-slate-500">{flight.flight_number}</p>
         </div>
-        <div style={{ textAlign: 'right' }}>
-          <p style={{ fontSize: '0.875rem' }}>{flight.origin} → {flight.destination}</p>
-          <p style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
+        <div className="sm:text-right">
+          <p className="text-sm">{flight.origin} → {flight.destination}</p>
+          <p className="text-xs text-slate-500">
             {new Date(flight.departure).toLocaleString()} - {new Date(flight.arrival).toLocaleString()}
           </p>
         </div>
@@ -35,15 +35,15 @@ function ItemRow({ item }: { item: Package['items'][0] }) {
   };
 
   return (
-    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0.5rem 0', borderBottom: '1px solid var(--border)' }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-        <span>{typeIcons[item.type] || '📋'}</span>
-        <div>
-          <p style={{ fontWeight: 500 }}>{item.name}</p>
-          <p style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>{item.description}</p>
+    <div className="flex items-center justify-between gap-3 border-b border-slate-200 py-3 last:border-b-0">
+      <div className="flex min-w-0 items-center gap-2">
+        <span aria-hidden>{typeIcons[item.type] || '📋'}</span>
+        <div className="min-w-0">
+          <p className="truncate font-medium">{item.name}</p>
+          <p className="line-clamp-2 text-xs text-slate-500">{item.description}</p>
         </div>
       </div>
-      <p style={{ fontWeight: 500 }}>${(item.price * item.quantity).toFixed(2)}</p>
+      <p className="shrink-0 font-medium">${(item.price * item.quantity).toFixed(2)}</p>
     </div>
   );
 }
@@ -111,22 +111,20 @@ export default function PackageDetailPage() {
   if (loading) {
     return (
       <div>
-        <div className="skeleton" style={{ height: '2rem', width: '50%', marginBottom: '1rem' }} />
-        <div className="skeleton" style={{ height: '10rem', marginBottom: '1rem' }} />
-        <div className="skeleton" style={{ height: '15rem' }} />
+        <div className="mb-4 h-8 w-1/2 animate-pulse rounded-lg bg-slate-200" />
+        <div className="mb-4 h-40 animate-pulse rounded-lg bg-slate-200" />
+        <div className="h-60 animate-pulse rounded-lg bg-slate-200" />
       </div>
     );
   }
 
   if (error || !pkg) {
     return (
-      <div>
-        <div style={{ padding: '2rem', background: '#fee2e2', borderRadius: 'var(--radius)', textAlign: 'center' }}>
-          <p style={{ color: '#991b1b' }}>{error || 'Package not found'}</p>
-          <Link href="/" className="btn btn-secondary" style={{ marginTop: '1rem' }}>
-            Back to Packages
-          </Link>
-        </div>
+      <div className="rounded-lg bg-red-100 p-6 text-center sm:p-8">
+        <p className="text-red-800">{error || 'Package not found'}</p>
+        <Link href="/" className="btn-secondary mt-4 no-underline">
+          Back to Packages
+        </Link>
       </div>
     );
   }
@@ -134,37 +132,37 @@ export default function PackageDetailPage() {
   const totalPrice = pkg.items.reduce((sum, item) => sum + item.price * item.quantity, 0) + pkg.base_price;
   const bookingTotal = totalPrice * passengers;
 
+  const stats = [
+    { label: 'Duration', value: `${pkg.duration_days} days` },
+    { label: 'Start', value: new Date(pkg.start_date).toLocaleDateString() },
+    { label: 'End', value: new Date(pkg.end_date).toLocaleDateString() },
+  ];
+
   return (
     <div>
-      <Link href="/" style={{ color: 'var(--primary)', textDecoration: 'none', fontSize: '0.875rem', display: 'inline-block', marginBottom: '1rem' }}>
+      <Link href="/" className="mb-4 inline-block text-sm text-primary no-underline hover:text-primary-hover">
         ← Back to Packages
       </Link>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 360px', gap: '2rem' }}>
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_360px]">
         <div>
-          <h2 style={{ fontSize: '1.75rem', fontWeight: 700, marginBottom: '0.5rem' }}>{pkg.name}</h2>
-          <p style={{ color: 'var(--text-secondary)', marginBottom: '1.5rem' }}>{pkg.description}</p>
+          <h2 className="mb-2 text-2xl font-bold sm:text-3xl">{pkg.name}</h2>
+          <p className="mb-6 text-slate-500">{pkg.description}</p>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '1rem', marginBottom: '2rem' }}>
-            <div className="card" style={{ textAlign: 'center' }}>
-              <p style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>Duration</p>
-              <p style={{ fontSize: '1.25rem', fontWeight: 700 }}>{pkg.duration_days} days</p>
-            </div>
-            <div className="card" style={{ textAlign: 'center' }}>
-              <p style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>Start</p>
-              <p style={{ fontSize: '1.25rem', fontWeight: 700 }}>{new Date(pkg.start_date).toLocaleDateString()}</p>
-            </div>
-            <div className="card" style={{ textAlign: 'center' }}>
-              <p style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>End</p>
-              <p style={{ fontSize: '1.25rem', fontWeight: 700 }}>{new Date(pkg.end_date).toLocaleDateString()}</p>
-            </div>
-            <div className="card" style={{ textAlign: 'center' }}>
-              <p style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>Availability</p>
-              <p style={{ fontSize: '1.25rem', fontWeight: 700 }}>
+          <div className="mb-8 grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
+            {stats.map((stat) => (
+              <div key={stat.label} className="card p-3 text-center sm:p-4">
+                <p className="text-xs text-slate-500">{stat.label}</p>
+                <p className="text-lg font-bold sm:text-xl">{stat.value}</p>
+              </div>
+            ))}
+            <div className="card p-3 text-center sm:p-4">
+              <p className="text-xs text-slate-500">Availability</p>
+              <p className="text-lg font-bold sm:text-xl">
                 {pkg.availability === 0 ? (
-                  <span style={{ color: 'var(--error)' }}>Sold Out</span>
+                  <span className="text-red-500">Sold Out</span>
                 ) : (
-                  <span style={{ color: pkg.availability <= 5 ? 'var(--warning)' : 'var(--success)' }}>
+                  <span className={pkg.availability <= 5 ? 'text-amber-500' : 'text-green-500'}>
                     {pkg.availability} / {pkg.total_seats}
                   </span>
                 )}
@@ -173,9 +171,9 @@ export default function PackageDetailPage() {
           </div>
 
           {pkg.flights.length > 0 && (
-            <div style={{ marginBottom: '2rem' }}>
-              <h3 style={{ fontSize: '1.125rem', fontWeight: 600, marginBottom: '1rem' }}>Flights</h3>
-              <div style={{ display: 'grid', gap: '0.5rem' }}>
+            <div className="mb-8">
+              <h3 className="mb-3 text-base font-semibold sm:text-lg">Flights</h3>
+              <div className="grid gap-2">
                 {pkg.flights.map((flight) => (
                   <FlightCard key={flight.id} flight={flight} />
                 ))}
@@ -184,95 +182,90 @@ export default function PackageDetailPage() {
           )}
 
           <div>
-            <h3 style={{ fontSize: '1.125rem', fontWeight: 600, marginBottom: '1rem' }}>Included Items</h3>
+            <h3 className="mb-3 text-base font-semibold sm:text-lg">Included Items</h3>
             <div className="card">
               {pkg.items.map((item) => (
                 <ItemRow key={item.id} item={item} />
               ))}
-              <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '1rem', paddingTop: '1rem', borderTop: '2px solid var(--border)' }}>
-                <span style={{ fontWeight: 600 }}>Package Total</span>
-                <span style={{ fontWeight: 700, fontSize: '1.125rem', color: 'var(--primary)' }}>${totalPrice.toFixed(2)}</span>
+              <div className="mt-4 flex items-center justify-between border-t-2 border-slate-200 pt-4">
+                <span className="font-semibold">Package Total</span>
+                <span className="text-lg font-bold text-primary">${totalPrice.toFixed(2)}</span>
               </div>
             </div>
           </div>
         </div>
 
-        <div>
-          <div className="card" style={{ position: 'sticky', top: '1rem' }}>
-            <h3 style={{ fontSize: '1.125rem', fontWeight: 600, marginBottom: '1rem' }}>Book This Package</h3>
+        <div className="self-start lg:sticky lg:top-24">
+          <div className="card">
+            <h3 className="mb-4 text-base font-semibold sm:text-lg">Book This Package</h3>
 
-            <div className="form-group">
-              <label>Passengers</label>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+            <div className="mb-4">
+              <label className="form-label">Passengers</label>
+              <div className="flex items-center gap-4">
                 <button
-                  className="btn btn-secondary"
+                  className="btn-secondary px-4 py-2"
                   onClick={() => setPassengers(Math.max(1, passengers - 1))}
                   disabled={passengers <= 1}
-                  style={{ padding: '0.5rem 1rem' }}
                 >
                   −
                 </button>
-                <span style={{ fontSize: '1.25rem', fontWeight: 700, minWidth: '2rem', textAlign: 'center' }}>{passengers}</span>
+                <span className="min-w-8 text-center text-xl font-bold">{passengers}</span>
                 <button
-                  className="btn btn-secondary"
+                  className="btn-secondary px-4 py-2"
                   onClick={() => setPassengers(Math.min(pkg.availability, passengers + 1))}
                   disabled={passengers >= pkg.availability}
-                  style={{ padding: '0.5rem 1rem' }}
                 >
                   +
                 </button>
               </div>
               {pkg.availability <= 5 && pkg.availability > 0 && (
-                <p style={{ fontSize: '0.75rem', color: 'var(--warning)', marginTop: '0.25rem' }}>
-                  Only {pkg.availability} seats left!
-                </p>
+                <p className="mt-1 text-xs text-amber-500">Only {pkg.availability} seats left!</p>
               )}
             </div>
 
-            <div className="form-group">
-              <label>Passenger Name</label>
+            <div className="mb-4">
+              <label className="form-label">Passenger Name</label>
               <input
                 type="text"
+                className="input"
                 value={passengerName}
                 onChange={(e) => setPassengerName(e.target.value)}
                 placeholder="John Doe"
               />
             </div>
 
-            <div className="form-group">
-              <label>Email</label>
+            <div className="mb-4">
+              <label className="form-label">Email</label>
               <input
                 type="email"
+                className="input"
                 value={passengerEmail}
                 onChange={(e) => setPassengerEmail(e.target.value)}
                 placeholder="john@example.com"
               />
             </div>
 
-            <div style={{ marginBottom: '1rem', padding: '1rem', background: '#f8fafc', borderRadius: 'var(--radius)' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
+            <div className="mb-4 rounded-lg bg-slate-50 p-4">
+              <div className="mb-2 flex items-center justify-between">
                 <span>Package price</span>
                 <span>${totalPrice.toFixed(2)}</span>
               </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
+              <div className="mb-2 flex items-center justify-between">
                 <span>Passengers</span>
                 <span>× {passengers}</span>
               </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 700, fontSize: '1.125rem', paddingTop: '0.5rem', borderTop: '1px solid var(--border)' }}>
+              <div className="flex items-center justify-between border-t border-slate-200 pt-2 text-lg font-bold">
                 <span>Total</span>
-                <span style={{ color: 'var(--primary)' }}>${bookingTotal.toFixed(2)}</span>
+                <span className="text-primary">${bookingTotal.toFixed(2)}</span>
               </div>
             </div>
 
             {bookingError && (
-              <div style={{ padding: '0.75rem', background: '#fee2e2', borderRadius: 'var(--radius)', marginBottom: '1rem', color: '#991b1b', fontSize: '0.875rem' }}>
-                {bookingError}
-              </div>
+              <div className="mb-4 rounded-lg bg-red-100 p-3 text-sm text-red-800">{bookingError}</div>
             )}
 
             <button
-              className="btn btn-primary"
-              style={{ width: '100%' }}
+              className="btn-primary w-full"
               onClick={handleBooking}
               disabled={booking || pkg.availability === 0}
             >
